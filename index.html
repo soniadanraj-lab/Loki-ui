@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>loki.ui — UI Designer & Scripter</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+:root{
+  --bg:       #07060f;
+  --bg2:      #0d0b1a;
+  --card:     #100e1f;
+  --card2:    #150d28;
+  --v1:       #7c3aed;
+  --v2:       #9d5cf5;
+  --v3:       #c084fc;
+  --v-glow:   rgba(124,58,237,0.35);
+  --v-soft:   rgba(124,58,237,0.1);
+  --border:   rgba(124,58,237,0.2);
+  --border2:  rgba(124,58,237,0.4);
+  --text:     #f0ecff;
+  --sub:      #9890b8;
+  --muted:    #4a4565;
+  --green:    #34d399;
+  --r:        18px;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══ VIDEO BACKGROUND ═══ */
+.hero-video-bg{
+  position:absolute;inset:0;z-index:0;overflow:hidden;
+}
+.hero-video-bg video{
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:0.22;
+  filter:saturate(1.4) brightness(0.6);
+}
+.hero-video-bg::after{
+  content:'';
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to bottom, rgba(7,6,15,0.3) 0%, rgba(7,6,15,0.1) 40%, rgba(7,6,15,0.7) 80%, rgba(7,6,15,1) 100%),
+    radial-gradient(ellipse 80% 60% at 50% 50%, rgba(124,58,237,0.15) 0%, transparent 70%);
+}
+
+/* AMBIENT BACKGROUND */
+body::before{
+  content:'';
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(124,58,237,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%,  rgba(109,40,217,0.1)  0%, transparent 55%),
+    radial-gradient(ellipse 30% 30% at 10% 60%,  rgba(124,58,237,0.06) 0%, transparent 50%);
+}
+
+/* CURSOR GLOW */
+.cursor-glow{
+  position:fixed;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle, rgba(124,58,237,0.06) 0%, transparent 70%);
+  pointer-events:none;z-index:0;transform:translate(-50%,-50%);
+  transition:left .15s ease,top .15s ease;
+}
+
+/* ═══ NAV ═══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;
+  height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+  background:rgba(7,6,15,0.7);
+  backdrop-filter:blur(28px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-weight:800;font-size:1.15rem;
+  color:var(--text);letter-spacing:-.01em;
+  text-decoration:none;
+}
+.nav-logo em{font-style:normal;color:var(--v3);}
+.nav-links{display:flex;gap:.2rem;list-style:none;}
+.nav-links a{
+  color:var(--sub);text-decoration:none;
+  font-size:.85rem;font-weight:500;
+  padding:.45rem .9rem;border-radius:10px;
+  transition:color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--text);background:rgba(124,58,237,0.12);}
+.nav-btn{
+  padding:.52rem 1.3rem;
+  background:var(--v1);
+  color:#fff;
+  font-weight:700;font-size:.83rem;
+  text-decoration:none;border-radius:12px;
+  box-shadow:0 0 20px rgba(124,58,237,0.4);
+  transition:background .2s,transform .2s,box-shadow .2s;
+}
+.nav-btn:hover{background:var(--v2);transform:translateY(-1px);box-shadow:0 0 30px rgba(124,58,237,0.6);}
+
+/* ═══ HERO ═══ */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:8rem 1.5rem 5rem;
+  gap:0;
+  overflow:hidden;
+}
+
+/* VIDEO PREVIEW replacing the helmet — looping clip in a stylish frame */
+.hero-vid-thumb{
+  width:120px;height:120px;
+  border-radius:50%;
+  overflow:hidden;
+  border:3px solid var(--v2);
+  box-shadow:0 0 0 6px rgba(124,58,237,0.18), 0 0 40px rgba(192,132,252,0.45);
+  margin-bottom:1.2rem;
+  flex-shrink:0;
+  animation:floatHero 5s ease-in-out infinite;
+  position:relative;
+}
+.hero-vid-thumb video{
+  width:100%;height:100%;
+  object-fit:cover;
+  border-radius:50%;
+}
+@keyframes floatHero{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1deg)}}
+
+.avail{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(52,211,153,.08);
+  border:1px solid rgba(52,211,153,.22);
+  color:var(--green);
+  font-size:.73rem;font-weight:700;letter-spacing:.05em;
+  padding:.28rem .9rem;border-radius:100px;
+  margin-bottom:1.6rem;
+}
+.avail-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  animation:blink 2s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero-h1{
+  font-weight:900;
+  font-size:clamp(3.2rem,11vw,7.5rem);
+  line-height:.95;letter-spacing:-.035em;
+  color:var(--text);
+  margin-bottom:.7rem;
+  animation:fadeUp .6s ease both;
+}
+.hero-h1 .hl{
+  background:linear-gradient(135deg, #c084fc 0%, #7c3aed 50%, #a855f7 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 30px rgba(192,132,252,.5));
+}
+
+.hero-desc{
+  font-size:clamp(.95rem,2vw,1.15rem);
+  color:var(--sub);font-weight:400;
+  max-width:500px;line-height:1.65;
+  margin-bottom:.9rem;
+  animation:fadeUp .6s ease .08s both;
+}
+
+.hero-loki-tag{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(124,58,237,.1);
+  border:1px solid var(--border);
+  color:var(--v3);
+  font-size:.8rem;font-weight:600;
+  padding:.3rem .9rem;border-radius:100px;
+  margin-bottom:2.2rem;
+  animation:fadeUp .6s ease .14s both;
+}
+
+.hero-btns{
+  display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;
+  margin-bottom:3.5rem;
+  animation:fadeUp .6s ease .2s both;
+}
+.btn-p{
+  padding:.78rem 1.9rem;
+  background:var(--v1);color:#fff;
+  font-weight:700;font-size:.88rem;
+  text-decoration:none;border-radius:14px;
+  box-shadow:0 4px 24px rgba(124,58,237,.45);
+  transition:background .2s,transform .2s,box-shadow .2s;
+}
+.btn-p:hover{background:var(--v2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,58,237,.6);}
+.btn-s{
+  padding:.78rem 1.9rem;
+  background:rgba(124,58,237,.1);color:var(--v3);
+  border:1px solid var(--border2);
+  font-weight:600;font-size:.88rem;
+  text-decoration:none;border-radius:14px;
+  transition:background .2s,transform .2s;
+}
+.btn-s:hover{background:rgba(124,58,237,.2);transform:translateY(-2px);}
+
+.hero-stats{
+  display:flex;gap:3rem;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .6s ease .26s both;
+}
+.hst{text-align:center;}
+.hst-n{font-weight:900;font-size:2rem;color:var(--text);line-height:1;}
+.hst-n span{color:var(--v3);}
+.hst-l{font-size:.73rem;color:var(--sub);font-weight:500;margin-top:.25rem;letter-spacing:.03em;}
+
+/* ═══ SECTION ═══ */
+hr.sep{border:none;border-top:1px solid var(--border);position:relative;z-index:1;}
+.sw{position:relative;z-index:1;}
+.section{max-width:1060px;margin:0 auto;padding:5rem 1.5rem;}
+.eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--v3);margin-bottom:.6rem;}
+.sec-h{font-weight:900;font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.025em;color:var(--text);margin-bottom:2.5rem;}
+.sec-h span{color:var(--v3);}
+.sec-sub{font-size:.88rem;color:var(--sub);margin-top:-1.8rem;margin-bottom:2rem;font-weight:400;}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s ease;}
+.rv.on{opacity:1;transform:none;}
+
+/* ═══ PRICING ═══ */
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem;}
+.pc{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:2rem 1.8rem;
+  position:relative;overflow:hidden;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+.pc:hover{border-color:var(--border2);transform:translateY(-5px);box-shadow:0 12px 40px rgba(124,58,237,.15);}
+.pc.hot{
+  border-color:var(--v2);
+  background:linear-gradient(145deg,rgba(124,58,237,.1),var(--card));
+  box-shadow:0 0 0 1px rgba(124,58,237,.3), 0 8px 32px rgba(124,58,237,.12);
+}
+.pc.hot::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--v1),var(--v3),var(--v1));
+}
+.hot-badge{
+  position:absolute;top:1rem;right:1rem;
+  background:linear-gradient(135deg,var(--v1),var(--v2));
+  color:#fff;
+  font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:.22rem .65rem;border-radius:100px;
+}
+.pc-tier{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v3);margin-bottom:.35rem;}
+.pc-name{font-weight:800;font-size:1.45rem;color:var(--text);margin-bottom:1.1rem;}
+.pc-price{font-weight:900;font-size:3rem;color:var(--text);line-height:1;}
+.pc-price sup{font-size:1.3rem;vertical-align:top;margin-top:.4rem;color:var(--sub);}
+.pc-robux{font-size:.76rem;color:var(--sub);font-weight:500;margin:.15rem 0 1.5rem;}
+.pc-feats{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.7rem;}
+.pc-feats li{display:flex;align-items:center;gap:.6rem;font-size:.87rem;color:#b0a8cc;font-weight:500;}
+.pc-feats li::before{content:'✦';font-size:.55rem;color:var(--v3);flex-shrink:0;}
+.pc-btn{
+  display:block;text-align:center;
+  padding:.78rem;font-weight:700;font-size:.85rem;
+  text-decoration:none;border-radius:12px;
+  transition:opacity .2s,transform .2s;cursor:pointer;
+}
+.pc-btn:hover{opacity:.88;transform:translateY(-1px);}
+.pc-btn-v{background:linear-gradient(135deg,var(--v1),var(--v2));color:#fff;box-shadow:0 4px 18px rgba(124,58,237,.35);}
+.pc-btn-o{background:rgba(124,58,237,.1);color:var(--v3);border:1px solid var(--border2);}
+
+/* ═══ LOKI BANNER ═══ */
+.loki-banner{
+  background:linear-gradient(135deg, rgba(124,58,237,.12), rgba(109,40,217,.06));
+  border:1px solid var(--border2);
+  border-radius:var(--r);
+  padding:2.2rem 2.5rem;
+  display:flex;align-items:center;gap:2rem;
+  margin-bottom:2.5rem;
+  position:relative;overflow:hidden;
+}
+.loki-banner::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--v2),transparent);
+}
+.loki-emo{font-size:4rem;flex-shrink:0;animation:floatHero 5s ease-in-out infinite;}
+.loki-txt h3{font-weight:800;font-size:1.2rem;color:var(--v3);margin-bottom:.5rem;}
+.loki-txt p{font-size:.9rem;color:var(--sub);line-height:1.7;font-weight:400;}
+@media(max-width:580px){.loki-banner{flex-direction:column;text-align:center}}
+
+/* ═══ SERVICES ═══ */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.sc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:1.8rem 1.6rem;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.sc::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--v1),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.sc:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 8px 24px rgba(124,58,237,.1);}
+.sc:hover::after{opacity:1;}
+.sc-ico{font-size:1.9rem;margin-bottom:.9rem;}
+.sc-n{font-weight:800;font-size:1rem;color:var(--text);margin-bottom:.45rem;}
+.sc-d{font-size:.84rem;color:var(--sub);line-height:1.65;font-weight:400;}
+
+/* ═══ ABOUT ═══ */
+.ag{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:start;}
+@media(max-width:680px){.ag{grid-template-columns:1fr}}
+.ab-body{font-size:.95rem;line-height:1.85;color:#a09ac0;font-weight:400;}
+.ab-body p+p{margin-top:.9rem;}
+.ab-body strong{color:var(--text);font-weight:700;}
+.ab-body .vhighlight{color:var(--v3);font-weight:700;}
+.facts-g{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.fact{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:1.4rem 1.3rem;
+  transition:border-color .25s,box-shadow .25s;
+}
+.fact:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(124,58,237,.12);}
+.fact-n{font-weight:900;font-size:2.1rem;line-height:1;
+  background:linear-gradient(135deg,#c084fc,#7c3aed);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.fact-l{font-size:.71rem;color:var(--sub);font-weight:600;margin-top:.2rem;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ═══ PHILOSOPHY ═══ */
+.phil{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:3rem;
+  position:relative;overflow:hidden;
+}
+.phil::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 10% 0%,rgba(124,58,237,.08),transparent);
+  pointer-events:none;
+}
+.phil::after{
+  content:'⚓';position:absolute;right:2rem;bottom:-1rem;
+  font-size:9rem;opacity:.025;pointer-events:none;
+}
+.phil-q{
+  font-weight:800;font-size:clamp(1.2rem,2.5vw,1.7rem);
+  color:var(--text);line-height:1.45;margin-bottom:1.3rem;
+}
+.phil-q em{font-style:normal;color:var(--v3);}
+.phil-b{font-size:.93rem;color:var(--sub);line-height:1.85;font-weight:400;}
+.phil-b strong{color:var(--text);}
+.phil-b+.phil-b{margin-top:.8rem;}
+.phil-attr{margin-top:1.7rem;font-size:.68rem;color:var(--muted);font-weight:600;letter-spacing:.12em;text-transform:uppercase;}
+
+/* ═══ BLOG ═══ */
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;}
+.blog-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  text-decoration:none;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+  display:flex;flex-direction:column;
+}
+.blog-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 12px 32px rgba(124,58,237,.15);}
+.blog-thumb{
+  height:160px;
+  background:linear-gradient(135deg,rgba(124,58,237,.3),rgba(109,40,217,.15));
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;
+  position:relative;overflow:hidden;
+}
+.blog-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 50%,rgba(7,6,15,.6));
+}
+.blog-body{padding:1.3rem 1.4rem;flex:1;display:flex;flex-direction:column;gap:.5rem;}
+.blog-tag{font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--v3);}
+.blog-title{font-weight:800;font-size:1.05rem;color:var(--text);line-height:1.35;}
+.blog-excerpt{font-size:.82rem;color:var(--sub);line-height:1.65;flex:1;}
+.blog-meta{font-size:.72rem;color:var(--muted);font-weight:500;margin-top:.4rem;}
+.blog-empty{
+  text-align:center;padding:3rem;
+  background:var(--card);border:1px dashed var(--border);
+  border-radius:var(--r);color:var(--muted);font-size:.9rem;
+}
+
+/* ═══ CONTACT ═══ */
+.ct-wrap{max-width:540px;margin:0 auto;text-align:center;}
+.ct-card{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:var(--r);padding:3rem 2.5rem;
+  position:relative;overflow:hidden;
+}
+.ct-card::before{
+  content:'';position:absolute;top:0;left:10%;right:10%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--v2),transparent);
+}
+.ct-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(124,58,237,.07),transparent);
+  pointer-events:none;
+}
+.ct-h{font-weight:900;font-size:1.9rem;color:var(--text);margin-bottom:.6rem;position:relative;z-index:1;}
+.ct-p{font-size:.88rem;color:var(--sub);line-height:1.7;margin-bottom:1.8rem;position:relative;z-index:1;}
+.discord-pill{
+  display:inline-flex;align-items:center;gap:.65rem;
+  background:rgba(88,101,242,.1);border:1px solid rgba(88,101,242,.28);
+  padding:.65rem 1.5rem;border-radius:12px;
+  font-size:.9rem;color:#8b9ef4;font-weight:700;
+  margin-bottom:1.5rem;position:relative;z-index:1;
+}
+.ct-btns{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;}
+
+/* ═══ MODAL BLOG ═══ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(7,6,15,.92);
+  backdrop-filter:blur(16px);
+  display:flex;align-items:center;justify-content:center;
+  padding:1.5rem;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:24px;max-width:640px;width:100%;
+  max-height:85vh;overflow-y:auto;
+  padding:2.5rem;
+  transform:translateY(20px);
+  transition:transform .3s ease;
+  position:relative;
+}
+.modal-overlay.open .modal-box{transform:none;}
+.modal-close{
+  position:absolute;top:1.2rem;right:1.2rem;
+  background:rgba(124,58,237,.1);border:1px solid var(--border);
+  color:var(--sub);border-radius:10px;
+  padding:.35rem .75rem;font-size:.8rem;cursor:pointer;
+  transition:background .2s,color .2s;font-family:'Outfit',sans-serif;
+}
+.modal-close:hover{background:rgba(124,58,237,.2);color:var(--text);}
+.modal-tag{font-size:.65rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--v3);margin-bottom:.6rem;}
+.modal-title{font-weight:900;font-size:1.7rem;color:var(--text);line-height:1.2;margin-bottom:.5rem;}
+.modal-meta{font-size:.75rem;color:var(--muted);margin-bottom:1.5rem;}
+.modal-content{font-size:.93rem;color:#a09ac0;line-height:1.9;}
+.modal-content p+p{margin-top:1rem;}
+.modal-content strong{color:var(--text);}
+.modal-content h3{color:var(--v3);font-size:1.1rem;margin:1.5rem 0 .5rem;}
+
+/* ═══ FOOTER ═══ */
+footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  padding:2rem 1.5rem;text-align:center;
+  font-size:.78rem;color:var(--muted);font-weight:500;
+}
+footer span{color:var(--sub);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(max-width:600px){nav{padding:0 1rem;}.nav-links{display:none}}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cg"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">loki<em>.ui</em></a>
+  <ul class="nav-links">
+    <li><a href="#pricing">Tarifs</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">À propos</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-btn">Démarrer →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+
+  <!-- FOND VIDÉO -->
+  <div class="hero-video-bg">
+    <video autoplay muted loop playsinline>
+      <source src="one-piece-one-piece-anime.mp4" type="video/mp4"/>
+    </video>
+  </div>
+
+  <!-- AVATAR VIDÉO (remplace le casque) -->
+  <div class="hero-vid-thumb">
+    <video autoplay muted loop playsinline>
+      <source src="one-piece-one-piece-anime.mp4" type="video/mp4"/>
+    </video>
+  </div>
+
+  <div class="avail">
+    <span class="avail-dot"></span>
+    Disponible maintenant
+  </div>
+
+  <h1 class="hero-h1">
+    Des interfaces<br/>qui font <span class="hl">rester</span>
+  </h1>
+
+  <p class="hero-desc">
+    UI Design clean, premium et moderne pour les jeux Roblox qui veulent se démarquer.
+  </p>
+
+  <div class="hero-loki-tag">
+    🏴‍☠️ loki.ui · Inspiré du Prince Géant d'Elbaph · One Piece
+  </div>
+
+  <div class="hero-btns">
+    <a href="#pricing" class="btn-p">Voir les tarifs</a>
+    <a href="#contact" class="btn-s">Me contacter</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hst"><div class="hst-n">20<span>+</span></div><div class="hst-l">Interfaces créées</div></div>
+    <div class="hst"><div class="hst-n">18<span>K</span></div><div class="hst-l">Peak CCU</div></div>
+    <div class="hst"><div class="hst-n">42<span>M+</span></div><div class="hst-l">Visites contribuées</div></div>
+    <div class="hst"><div class="hst-n">5<span>★</span></div><div class="hst-l">Avis clients</div></div>
+  </div>
+</section>
+
+<hr class="sep"/>
+
+<!-- PRICING -->
+<div class="sw">
+<div class="section" id="pricing">
+  <p class="eyebrow rv">Tarifs</p>
+  <h2 class="sec-h rv">Packages pour les devs<br/><span>Roblox.</span></h2>
+  <p class="sec-sub rv">Chaque première commande inclut un HUD gratuit jusqu'à 5 frames.</p>
+
+  <div class="pg">
+    <div class="pc rv">
+      <div class="pc-tier">Starter</div>
+      <div class="pc-name">Basic</div>
+      <div class="pc-price"><sup>$</sup>20</div>
+      <div class="pc-robux">5 000 Robux / frame</div>
+      <ul class="pc-feats">
+        <li>HUD gratuit (1ère commande)</li>
+        <li>Design propre et soigné</li>
+        <li>Éléments UI core</li>
+        <li>1 révision</li>
+        <li>Livraison 1–2 jours</li>
+      </ul>
+      <a href="#contact" class="pc-btn pc-btn-o">Commencer</a>
+    </div>
+
+    <div class="pc hot rv">
+      <span class="hot-badge">POPULAIRE</span>
+      <div class="pc-tier">Pro</div>
+      <div class="pc-name">Advanced</div>
+      <div class="pc-price"><sup>$</sup>35</div>
+      <div class="pc-robux">8 000 Robux / frame</div>
+      <ul class="pc-feats">
+        <li>HUD gratuit (1ère commande)</li>
+        <li>Système de design custom</li>
+        <li>Animations & effets visuels</li>
+        <li>Script Lua inclus</li>
+        <li>2 révisions</li>
+        <li>Livraison 1–3 jours</li>
+      </ul>
+      <a href="#contact" class="pc-btn pc-btn-v">Commencer</a>
+    </div>
+
+    <div class="pc rv">
+      <div class="pc-tier">Studio</div>
+      <div class="pc-name">Complete</div>
+      <div class="pc-price"><sup>$</sup>55<span style="font-size:1.5rem">+</span></div>
+      <div class="pc-robux">13 000+ Robux / frame</div>
+      <ul class="pc-feats">
+        <li>HUD inclus</li>
+        <li>Effets visuels premium</li>
+        <li>Scripting Lua complet</li>
+        <li>Responsive toutes tailles</li>
+        <li>Révisions illimitées</li>
+        <li>Livraison 1–5 jours</li>
+      </ul>
+      <a href="#contact" class="pc-btn pc-btn-o">Commencer</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="sep"/>
+
+<!-- SERVICES -->
+<div class="sw">
+<div class="section" id="services">
+  <p class="eyebrow rv">Ce que je crée</p>
+  <h2 class="sec-h rv">Services</h2>
+
+  <div class="loki-banner rv">
+    <div class="loki-emo">🎭</div>
+    <div class="loki-txt">
+      <h3>Inspiré de Loki — Prince Maudit d'Elbaph</h3>
+      <p>Loki de One Piece : géant colossal, cape violette, tatouages rouges, cornes imposantes. Le Giant le plus puissant du monde selon Zoro. Je partage cette même ambition démesurée dans chaque pixel que je crée.</p>
+    </div>
+  </div>
+
+  <div class="sg">
+    <div class="sc rv">
+      <div class="sc-ico">🎨</div>
+      <div class="sc-n">UI Design Roblox</div>
+      <p class="sc-d">HUDs, menus, shops, inventaires, rewards systems — interfaces complètes taillées pour l'expérience joueur.</p>
+    </div>
+    <div class="sc rv">
+      <div class="sc-ico">⚙️</div>
+      <div class="sc-n">Scripting Lua</div>
+      <p class="sc-d">Intégration Lua complète : animations, systèmes de données, logiques de jeu. Ton UI prend vie.</p>
+    </div>
+    <div class="sc rv">
+      <div class="sc-ico">🏗️</div>
+      <div class="sc-n">Game Producing</div>
+      <p class="sc-d">Vision globale du projet : structure, gameloop et cohérence visuelle. Du concept au lancement.</p>
+    </div>
+    <div class="sc rv">
+      <div class="sc-ico">🔧</div>
+      <div class="sc-n">Refonte UI</div>
+      <p class="sc-d">Ton interface manque de personnalité ? Je l'audite et la retravaille de A à Z.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="sep"/>
+
+<!-- ABOUT -->
+<div class="sw">
+<div class="section" id="about">
+  <p class="eyebrow rv">Identité</p>
+  <h2 class="sec-h rv">Qui suis-je ?</h2>
+
+  <div class="ag">
+    <div class="ab-body rv">
+      <p>Je m'appelle <strong>loki.ui</strong>, UI Designer & Scripter Lua depuis plus de <strong>2 ans</strong> sur <strong>Roblox Studio</strong>. Je crée des interfaces qui ne passent pas inaperçues — fonctionnelles, stylées, et pensées pour retenir les joueurs.</p>
+      <p>J'ai contribué à des projets atteignant <strong>18 000 joueurs simultanés</strong> et <strong>42M+ de visites</strong>. Chaque collaboration est une bataille à remporter.</p>
+      <p>Mon pseudo <span class="vhighlight">loki.ui</span> vient de <strong>Loki de One Piece</strong> — le Prince Maudit d'Elbaph. Cape violette, cornes colossales, tatouages rouges. Le Giant le plus redouté du monde. Cette ambition sans limite est ma philosophie de travail : jamais de compromis sur la qualité.</p>
+    </div>
+    <div class="facts-g rv">
+      <div class="fact"><div class="fact-n">2+</div><div class="fact-l">Ans d'expérience</div></div>
+      <div class="fact"><div class="fact-n">18K</div><div class="fact-l">Peak CCU</div></div>
+      <div class="fact"><div class="fact-n">42M+</div><div class="fact-l">Visites contribuées</div></div>
+      <div class="fact"><div class="fact-n">5★</div><div class="fact-l">Satisfaction client</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="sep"/>
+
+<!-- PHILOSOPHY -->
+<div class="sw">
+<div class="section">
+  <p class="eyebrow rv">Vision</p>
+  <h2 class="sec-h rv">Ma Philosophie</h2>
+  <div class="phil rv">
+    <p class="phil-q">« Un bon design est <em>invisible</em> — il ne se voit pas, il se ressent. »</p>
+    <p class="phil-b">L'interface d'un jeu est son <strong>premier langage</strong>. Avant même de comprendre les règles, le joueur ressent l'ambiance. Chaque pixel compte, chaque animation a un sens, chaque couleur raconte quelque chose.</p>
+    <p class="phil-b">Je travaille avec <strong>méthode, créativité et exigence absolue</strong>. Que ce soit un HUD simple ou un système complet — chaque projet est traité comme une œuvre à part entière.</p>
+    <div class="phil-attr">— loki.ui · UI Designer & Scripter Lua · Roblox Studio</div>
+  </div>
+</div>
+</div>
+
+<hr class="sep"/>
+
+<!-- BLOG -->
+<div class="sw">
+<div class="section" id="blog">
+  <p class="eyebrow rv">Actualités & Tips</p>
+  <h2 class="sec-h rv">Blog <span>loki.ui</span></h2>
+  <p class="sec-sub rv">Conseils UI, coulisses des projets, tutoriels Roblox.</p>
+
+  <div class="blog-grid">
+    <a class="blog-card rv" href="#" data-post="0">
+      <div class="blog-thumb">🎨</div>
+      <div class="blog-body">
+        <div class="blog-tag">Design</div>
+        <div class="blog-title">5 règles d'or pour un HUD Roblox inoubliable</div>
+        <div class="blog-excerpt">Les erreurs les plus fréquentes des devs Roblox en matière d'UI — et comment les éviter pour garder tes joueurs engagés.</div>
+        <div class="blog-meta">loki.ui · Mai 2026</div>
+      </div>
+    </a>
+    <a class="blog-card rv" href="#" data-post="1">
+      <div class="blog-thumb">⚙️</div>
+      <div class="blog-body">
+        <div class="blog-tag">Scripting</div>
+        <div class="blog-title">Animer son UI en Lua : les bases indispensables</div>
+        <div class="blog-excerpt">TweenService, callbacks, éasing functions — un guide pratique pour donner vie à tes interfaces Roblox Studio.</div>
+        <div class="blog-meta">loki.ui · Avril 2026</div>
+      </div>
+    </a>
+    <a class="blog-card rv" href="#" data-post="2">
+      <div class="blog-thumb">🏴‍☠️</div>
+      <div class="blog-body">
+        <div class="blog-tag">Coulisses</div>
+        <div class="blog-title">Pourquoi j'ai choisi Loki comme identité</div>
+        <div class="blog-excerpt">L'histoire derrière le pseudo loki.ui, la connexion avec One Piece et ce que ça représente dans ma façon de travailler.</div>
+        <div class="blog-meta">loki.ui · Mars 2026</div>
+      </div>
+    </a>
+  </div>
+</div>
+</div>
+
+<hr class="sep"/>
+
+<!-- CONTACT -->
+<div class="sw">
+<div class="section" id="contact">
+  <div class="ct-wrap">
+    <p class="eyebrow rv" style="text-align:center">Travailler ensemble</p>
+    <h2 class="sec-h rv" style="text-align:center;margin-bottom:1.5rem">Construisons<br/>ensemble.</h2>
+    <div class="ct-card rv">
+      <h3 class="ct-h">Un projet en tête ?</h3>
+      <p class="ct-p">Que ce soit un petit HUD ou un système UI complet — dis-moi ce dont tu as besoin. Je réponds vite et je livre avec soin.</p>
+      <div class="discord-pill">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+        loki.ui
+      </div>
+      <div class="ct-btns">
+        <a href="https://discord.com" target="_blank" class="btn-p">Discord</a>
+        <a href="https://www.roblox.com" target="_blank" class="btn-s">Roblox</a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>
+  loki.ui © 2026 · <span>UI Designer & Scripter Lua · Roblox Studio</span> · Inspiré par Loki 🏴‍☠️
+</footer>
+
+<!-- MODAL BLOG -->
+<div class="modal-overlay" id="blogModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕ Fermer</button>
+    <div class="modal-tag" id="modalTag"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-meta" id="modalMeta"></div>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ── Cursor glow ──
+const cg = document.getElementById('cg');
+document.addEventListener('mousemove', e => {
+  cg.style.left = e.clientX + 'px';
+  cg.style.top  = e.clientY + 'px';
+});
+
+// ── Scroll reveal ──
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if(e.isIntersecting) setTimeout(() => e.target.classList.add('on'), i * 60);
+  });
+}, {threshold:.07});
+document.querySelectorAll('.rv').forEach(el => obs.observe(el));
+
+// ── Smooth scroll nav ──
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', e => {
+    const href = link.getAttribute('href');
+    // ignore blog card links handled separately
+    if(link.classList.contains('blog-card')) return;
+    const target = document.querySelector(href);
+    if(target){
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+});
+
+// ── Blog posts data ──
+const posts = [
+  {
+    tag: 'Design',
+    title: '5 règles d\'or pour un HUD Roblox inoubliable',
+    meta: 'loki.ui · Mai 2026 · 4 min de lecture',
+    content: `
+      <p>Après 2 ans à créer des interfaces pour Roblox, j'ai identifié les 5 erreurs qui font fuir les joueurs — et leurs solutions.</p>
+      <h3>1. La lisibilité avant tout</h3>
+      <p>Un HUD surchargé tue l'expérience. <strong>Chaque élément doit avoir un rôle clair</strong>. Si tu peux l'enlever sans que le joueur le remarque, enlève-le.</p>
+      <h3>2. La hiérarchie visuelle</h3>
+      <p>Tes éléments les plus importants (vie, score) doivent être les plus gros, les plus contrastés. Guide l'œil naturellement.</p>
+      <h3>3. La cohérence des couleurs</h3>
+      <p>2-3 couleurs maximum. Une dominante, une secondaire, une couleur d'accent pour les alertes. Respecte ce système partout.</p>
+      <h3>4. Les animations avec intention</h3>
+      <p>Chaque animation doit avoir un sens : feedback d'action, transition d'état, alerte. <strong>Jamais d'animation décorative inutile.</strong></p>
+      <h3>5. Tester sur plusieurs écrans</h3>
+      <p>Roblox tourne sur PC, mobile, tablette. Ton UI doit être responsive. Utilise UDim2 correctement et teste toujours en conditions réelles.</p>
+    `
+  },
+  {
+    tag: 'Scripting',
+    title: 'Animer son UI en Lua : les bases indispensables',
+    meta: 'loki.ui · Avril 2026 · 6 min de lecture',
+    content: `
+      <p>TweenService est ton meilleur ami pour créer des animations fluides dans Roblox Studio. Voici comment l'utiliser correctement.</p>
+      <h3>TweenService : la base</h3>
+      <p><strong>TweenService:Create()</strong> prend trois paramètres : l'objet à animer, les TweenInfo (durée, easing), et les propriétés cibles. Simple, mais puissant.</p>
+      <h3>Les easing functions</h3>
+      <p>Enum.EasingStyle.Quart avec Enum.EasingDirection.Out donne un résultat très naturel pour les apparitions d'UI. Évite Linear — ça fait cheap.</p>
+      <h3>Chaîner les animations</h3>
+      <p>Utilise <strong>tween.Completed:Connect()</strong> pour déclencher la prochaine animation à la fin de la précédente. Crée des séquences fluides et professionnelles.</p>
+      <h3>Optimisation</h3>
+      <p>Ne crée pas de nouveaux Tweens à chaque frame. Pré-crée-les et réutilise-les. Ton jeu s'en portera beaucoup mieux en termes de performances.</p>
+    `
+  },
+  {
+    tag: 'Coulisses',
+    title: 'Pourquoi j\'ai choisi Loki comme identité',
+    meta: 'loki.ui · Mars 2026 · 3 min de lecture',
+    content: `
+      <p>Beaucoup me demandent d'où vient le pseudo <strong>loki.ui</strong>. L'histoire est plus profonde qu'un simple nom.</p>
+      <h3>Loki d'Elbaph</h3>
+      <p>Dans One Piece, Loki est le Prince Maudit d'Elbaph — la nation des géants. Cape violette, cornes colossales, tatouages rouges. Selon Zoro, le Giant le plus fort du monde. Un personnage mystérieux, puissant, qui impose le respect par sa simple présence.</p>
+      <h3>La connexion avec mon travail</h3>
+      <p><strong>Une interface bien conçue impose sa présence</strong> de la même façon. Elle ne crie pas, elle s'impose naturellement. Le joueur la ressent sans même l'analyser.</p>
+      <h3>Le violet comme couleur d'identité</h3>
+      <p>La cape violette de Loki est devenue ma couleur signature. Dans le monde du design, le violet évoque la créativité, la maîtrise, l'ambition. Exactement les valeurs que je porte dans chaque projet.</p>
+      <p>Ce nom, c'est un engagement : chaque interface que je crée doit avoir cette présence imposante, cette qualité qui s'impose d'elle-même. <strong>Jamais de compromis.</strong></p>
+    `
+  }
+];
+
+// ── Blog modal ──
+const modal = document.getElementById('blogModal');
+const modalClose = document.getElementById('modalClose');
+
+document.querySelectorAll('.blog-card').forEach(card => {
+  card.addEventListener('click', e => {
+    e.preventDefault();
+    const idx = parseInt(card.dataset.post);
+    const post = posts[idx];
+    document.getElementById('modalTag').textContent = post.tag;
+    document.getElementById('modalTitle').textContent = post.title;
+    document.getElementById('modalMeta').textContent = post.meta;
+    document.getElementById('modalContent').innerHTML = post.content;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+modalClose.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+function closeModal(){
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+</script>
+</body>
+</html>
